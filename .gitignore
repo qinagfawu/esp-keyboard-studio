@@ -1,0 +1,15 @@
+# Build outputs
+bin/
+dist/
+signing/
+
+# Generated package files
+packaging/EspKeyboardStudio.exe
+packaging/data/
+packaging/microsoft.system.package.metadata/
+
+# Local machine information
+tools/lighting-backup.reg
+*.log
+*.user
+.vs/
