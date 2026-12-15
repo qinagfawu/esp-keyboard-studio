@@ -311,7 +311,7 @@ namespace EspKeyboardStudio
             string fpsText = "渲染：" + _engine.Fps + " fps";
             int deviceMax = _engine.DeviceMaxFps;
             if (deviceMax > 0)
-                fpsText += "（键盘上限 " + deviceMax + "Hz）";
+                fpsText += "（键盘写入 " + _engine.DeviceUpdateFpsLimit + "Hz / 硬件上限 " + deviceMax + "Hz）";
             SetLabelText(_fpsLabel, fpsText, gray);
 
             string hint;

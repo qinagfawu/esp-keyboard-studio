@@ -12,7 +12,10 @@ namespace EspKeyboardStudio
     public sealed class EffectEngine : IDisposable
     {
         private const double ReconnectIntervalSeconds = 3.0;
-        private const double MaxRenderFps = 90.0;
+        // ESP-KeyBoard 的 HID LampArray 使用 8 灯/条的 LampMultiUpdate 报告；
+        // 82 灯完整一帧需要 11 个特征报告。90fps 会产生约 990 报告/秒，接近/超过
+        // 设备的 USB 控制传输能力，表现为下半部分灯光停止刷新。60fps 留出足够余量。
+        private const double MaxRenderFps = 60.0;
 
         private readonly AppSettings _settings;
         private readonly SpectrumAnalyzer _analyzer;
@@ -43,6 +46,9 @@ namespace EspKeyboardStudio
         private volatile string _deviceName = string.Empty;
         private volatile int _fps;
         private volatile int _deviceMaxFps;
+        private const int MaxDeviceUpdateFps = 30;
+        private const long DeviceUpdateIntervalMs = 33;
+        private long _lastDeviceUpdateMs = long.MinValue;
 
         private float _time;
         private float _animationTime;
@@ -63,6 +69,7 @@ namespace EspKeyboardStudio
         public Theme CurrentTheme { get { return _theme; } }
         public int Fps { get { return _fps; } }
         public int DeviceMaxFps { get { return _deviceMaxFps; } }
+        public int DeviceUpdateFpsLimit { get { return MaxDeviceUpdateFps; } }
         public bool IsRunning { get { return _thread != null && _thread.IsAlive; } }
 
         public EffectEngine(AppSettings settings, SpectrumAnalyzer analyzer)
@@ -239,12 +246,20 @@ namespace EspKeyboardStudio
 
                         if (_connected && _layout != null)
                         {
-                            bool ok = _lamp.UpdateColors(_renderColors);
-                            _available = _lamp.IsAvailable;
-                            if (!string.IsNullOrEmpty(_lamp.LastError))
-                                _deviceError = _lamp.LastError;
-                            else if (ok)
-                                _deviceError = string.Empty;
+                            // 82 灯/帧会产生 11 个 HID 报告；按 30Hz 写入键盘，给 USB 控制传输留出余量，
+                            // 预览/渲染仍按 60fps 更新。重连后的第一帧立即写入。
+                            long nowMs = _clock.ElapsedMilliseconds;
+                            if (_lastDeviceUpdateMs == long.MinValue ||
+                                nowMs - _lastDeviceUpdateMs >= DeviceUpdateIntervalMs)
+                            {
+                                _lastDeviceUpdateMs = nowMs;
+                                bool ok = _lamp.UpdateColors(_renderColors);
+                                _available = _lamp.IsAvailable;
+                                if (!string.IsNullOrEmpty(_lamp.LastError))
+                                    _deviceError = _lamp.LastError;
+                                else if (ok)
+                                    _deviceError = string.Empty;
+                            }
                         }
                         else
                         {
@@ -301,6 +316,7 @@ namespace EspKeyboardStudio
             _layout = null;
             _connected = false;
             _available = false;
+            _lastDeviceUpdateMs = long.MinValue;
 
             bool ok = _lamp.Connect();
             if (!ok)
