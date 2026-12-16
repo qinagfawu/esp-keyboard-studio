@@ -384,6 +384,138 @@ namespace EspKeyboardStudio
         }
     }
 
+    public sealed class CustomTextEffect : EffectBase
+    {
+        private const int GlyphWidth = 3;
+        private const int GlyphHeight = 5;
+        private const int GlyphAdvance = 4;
+        private readonly Dictionary<char, string> _glyphs = CreateGlyphs();
+
+        public override string Id { get { return "custom_text"; } }
+        public override string DisplayName { get { return "自定义文字"; } }
+
+        private static Dictionary<char, string> CreateGlyphs()
+        {
+            Dictionary<char, string> g = new Dictionary<char, string>();
+            g[' '] = "000000000000000";
+            g['A'] = "010101111101101";
+            g['B'] = "110101110101110";
+            g['C'] = "011100100100011";
+            g['D'] = "110101101101110";
+            g['E'] = "111100110100111";
+            g['F'] = "111100110100100";
+            g['G'] = "011100101101011";
+            g['H'] = "101101111101101";
+            g['I'] = "111010010010111";
+            g['J'] = "001001001101010";
+            g['K'] = "101101110101101";
+            g['L'] = "100100100100111";
+            g['M'] = "101111111101101";
+            g['N'] = "101111111111101";
+            g['O'] = "010101101101010";
+            g['P'] = "110101110100100";
+            g['Q'] = "010101101111011";
+            g['R'] = "110101110101101";
+            g['S'] = "011100010001110";
+            g['T'] = "111010010010010";
+            g['U'] = "101101101101111";
+            g['V'] = "101101101101010";
+            g['W'] = "101101101111101";
+            g['X'] = "101101010101101";
+            g['Y'] = "101101010010010";
+            g['Z'] = "111001010100111";
+            g['0'] = "111101101101111";
+            g['1'] = "010110010010111";
+            g['2'] = "111001111100111";
+            g['3'] = "111001011001111";
+            g['4'] = "101101111001001";
+            g['5'] = "111100111001111";
+            g['6'] = "111100111101111";
+            g['7'] = "111001001010010";
+            g['8'] = "111101111101111";
+            g['9'] = "111101111001111";
+            g['!'] = "010010010000010";
+            g['?'] = "110001010000010";
+            g['.'] = "000000000000010";
+            g[','] = "000000000010100";
+            g[':'] = "000010000010000";
+            g[';'] = "000010000010100";
+            g['-'] = "000000111000000";
+            g['_'] = "000000000000111";
+            g['/'] = "001001010100100";
+            g['\\'] = "100100010001001";
+            g['\''] = "010010000000000";
+            g['"'] = "101101000000000";
+            g['+'] = "000010111010000";
+            g['='] = "000111000111000";
+            g['('] = "010100100100010";
+            g[')'] = "010001001001010";
+            g['['] = "110100100100110";
+            g[']'] = "011001001001011";
+            g['<'] = "001010100010001";
+            g['>'] = "100010001010100";
+            g['#'] = "101111101111101";
+            g['*'] = "000101010101000";
+            g['%'] = "101001010100101";
+            g['@'] = "010101111100011";
+            g['&'] = "110101110101011";
+            g['$'] = "011110010011110";
+            g['|'] = "010010010010010";
+            g['^'] = "010101000000000";
+            return g;
+        }
+
+        public override void Render(EffectContext ctx, RgbColor[] colors)
+        {
+            KeyboardLayout layout = ctx.Layout;
+            string text = ctx.Text ?? string.Empty;
+            if (text.Length > 64) text = text.Substring(0, 64);
+
+            int visibleColumns = KeyboardLayout.ColumnCount;
+            int contentWidth = text.Length > 0 ? (text.Length * GlyphAdvance - 1) : 0;
+            RgbColor background = ctx.Theme.Primary.Scale(0.012f);
+
+            int startColumn;
+            if (contentWidth <= visibleColumns)
+            {
+                startColumn = contentWidth > 0 ? (visibleColumns - contentWidth) / 2 : visibleColumns;
+            }
+            else
+            {
+                // 首字符从键盘右侧进入，整体向左滚动；速度受动画速度滑块控制。
+                int period = contentWidth + visibleColumns;
+                int offset = (int)Math.Floor(ctx.AnimationTime * 6.0f) % period;
+                startColumn = visibleColumns - offset;
+            }
+
+            for (int i = 0; i < colors.Length; i++)
+            {
+                int col = layout.ColumnOfLed[i];
+                int row = layout.RowOfLed[i];
+                RgbColor c = background;
+                if (row >= 0 && row < GlyphHeight && col >= 0 && col < visibleColumns && contentWidth > 0)
+                {
+                    int sourceX = col - startColumn;
+                    if (sourceX >= 0 && sourceX < contentWidth)
+                    {
+                        int charIndex = sourceX / GlyphAdvance;
+                        int glyphCol = sourceX % GlyphAdvance;
+                        if (glyphCol < GlyphWidth && charIndex < text.Length)
+                        {
+                            char ch = char.ToUpperInvariant(text[charIndex]);
+                            string glyph;
+                            if (!_glyphs.TryGetValue(ch, out glyph))
+                                glyph = _glyphs['?'];
+                            if (glyph[row * GlyphWidth + glyphCol] == '1')
+                                c = ctx.Theme.Get(col / (float)(visibleColumns - 1));
+                        }
+                    }
+                }
+                colors[i] = c;
+            }
+        }
+    }
+
     public static class EffectRegistry
     {
         public const string DefaultId = "audio_spectrum";
@@ -398,6 +530,7 @@ namespace EspKeyboardStudio
             new ScreenMirrorEffect(),
             new ScreenGlowEffect(),
             new TypingRippleEffect(),
+            new CustomTextEffect(),
             new OffEffect()
         };
 

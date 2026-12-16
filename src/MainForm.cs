@@ -15,6 +15,8 @@ namespace EspKeyboardStudio
         private ComboBox _themeCombo;
         private Button _customColorButton;
         private Panel _customSwatch;
+        private Label _textLabel;
+        private TextBox _textBox;
         private TrackBar _brightnessBar;
         private TrackBar _speedBar;
         private TrackBar _sensitivityBar;
@@ -64,7 +66,7 @@ namespace EspKeyboardStudio
         {
             this.SuspendLayout();
             this.Text = "ESP-KeyBoard Studio";
-            this.ClientSize = new Size(1080, 768);
+            this.ClientSize = new Size(1080, 808);
             this.BackColor = Color.FromArgb(248, 250, 252);
             this.ForeColor = Color.FromArgb(15, 23, 42);
             this.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
@@ -93,7 +95,7 @@ namespace EspKeyboardStudio
             GroupBox settingsGroup = new GroupBox();
             settingsGroup.Text = "灯效设置";
             settingsGroup.Location = new Point(24, 88);
-            settingsGroup.Size = new Size(336, 656);
+            settingsGroup.Size = new Size(336, 696);
             this.Controls.Add(settingsGroup);
 
             Label effectLabel = new Label();
@@ -139,82 +141,94 @@ namespace EspKeyboardStudio
             _customColorButton.Size = new Size(180, 28);
             settingsGroup.Controls.Add(_customColorButton);
 
+            _textLabel = new Label();
+            _textLabel.Text = "文字";
+            _textLabel.AutoSize = true;
+            _textLabel.Location = new Point(16, 140);
+            settingsGroup.Controls.Add(_textLabel);
+
+            _textBox = new TextBox();
+            _textBox.Location = new Point(86, 136);
+            _textBox.Size = new Size(228, 24);
+            _textBox.MaxLength = 64;
+            settingsGroup.Controls.Add(_textBox);
+
             Label brightnessLabel = new Label();
             brightnessLabel.Text = "亮度";
             brightnessLabel.AutoSize = true;
-            brightnessLabel.Location = new Point(16, 144);
+            brightnessLabel.Location = new Point(16, 188);
             settingsGroup.Controls.Add(brightnessLabel);
 
-            _brightnessBar = CreateTrackBar(new Point(86, 136));
+            _brightnessBar = CreateTrackBar(new Point(86, 180));
             settingsGroup.Controls.Add(_brightnessBar);
-            _brightnessValue = CreateValueLabel(new Point(272, 144));
+            _brightnessValue = CreateValueLabel(new Point(272, 188));
             settingsGroup.Controls.Add(_brightnessValue);
 
             Label speedLabel = new Label();
             speedLabel.Text = "速度";
             speedLabel.AutoSize = true;
-            speedLabel.Location = new Point(16, 186);
+            speedLabel.Location = new Point(16, 230);
             settingsGroup.Controls.Add(speedLabel);
 
-            _speedBar = CreateTrackBar(new Point(86, 178));
+            _speedBar = CreateTrackBar(new Point(86, 222));
             settingsGroup.Controls.Add(_speedBar);
-            _speedValue = CreateValueLabel(new Point(272, 186));
+            _speedValue = CreateValueLabel(new Point(272, 230));
             settingsGroup.Controls.Add(_speedValue);
 
             Label sensitivityLabel = new Label();
             sensitivityLabel.Text = "音频灵敏度";
             sensitivityLabel.AutoSize = true;
-            sensitivityLabel.Location = new Point(16, 228);
+            sensitivityLabel.Location = new Point(16, 272);
             settingsGroup.Controls.Add(sensitivityLabel);
 
-            _sensitivityBar = CreateTrackBar(new Point(86, 220));
+            _sensitivityBar = CreateTrackBar(new Point(86, 264));
             settingsGroup.Controls.Add(_sensitivityBar);
-            _sensitivityValue = CreateValueLabel(new Point(272, 228));
+            _sensitivityValue = CreateValueLabel(new Point(272, 272));
             settingsGroup.Controls.Add(_sensitivityValue);
 
             Label smoothingLabel = new Label();
             smoothingLabel.Text = "平滑";
             smoothingLabel.AutoSize = true;
-            smoothingLabel.Location = new Point(16, 270);
+            smoothingLabel.Location = new Point(16, 314);
             settingsGroup.Controls.Add(smoothingLabel);
 
-            _smoothingBar = CreateTrackBar(new Point(86, 262));
+            _smoothingBar = CreateTrackBar(new Point(86, 306));
             settingsGroup.Controls.Add(_smoothingBar);
-            _smoothingValue = CreateValueLabel(new Point(272, 270));
+            _smoothingValue = CreateValueLabel(new Point(272, 314));
             settingsGroup.Controls.Add(_smoothingValue);
 
             _flipCheck = new CheckBox();
             _flipCheck.Text = "左右翻转频谱/屏幕镜像";
             _flipCheck.AutoSize = true;
-            _flipCheck.Location = new Point(86, 308);
+            _flipCheck.Location = new Point(86, 352);
             settingsGroup.Controls.Add(_flipCheck);
 
             _minimizeCheck = new CheckBox();
             _minimizeCheck.Text = "最小化/关闭时隐藏到托盘";
             _minimizeCheck.AutoSize = true;
-            _minimizeCheck.Location = new Point(86, 336);
+            _minimizeCheck.Location = new Point(86, 380);
             settingsGroup.Controls.Add(_minimizeCheck);
 
             _reconnectButton = new Button();
             _reconnectButton.Text = "重新连接键盘";
-            _reconnectButton.Location = new Point(16, 378);
+            _reconnectButton.Location = new Point(16, 422);
             _reconnectButton.Size = new Size(110, 30);
             settingsGroup.Controls.Add(_reconnectButton);
 
             _lightingSettingsButton = new Button();
             _lightingSettingsButton.Text = "打开动态灯光设置";
-            _lightingSettingsButton.Location = new Point(134, 378);
+            _lightingSettingsButton.Location = new Point(134, 422);
             _lightingSettingsButton.Size = new Size(126, 30);
             settingsGroup.Controls.Add(_lightingSettingsButton);
 
             _exitButton = new Button();
             _exitButton.Text = "退出";
-            _exitButton.Location = new Point(268, 378);
+            _exitButton.Location = new Point(268, 422);
             _exitButton.Size = new Size(52, 30);
             settingsGroup.Controls.Add(_exitButton);
 
             _hintLabel = new Label();
-            _hintLabel.Location = new Point(16, 420);
+            _hintLabel.Location = new Point(16, 464);
             _hintLabel.Size = new Size(304, 216);
             _hintLabel.AutoSize = false;
             _hintLabel.ForeColor = Color.FromArgb(71, 85, 105);
@@ -333,6 +347,7 @@ namespace EspKeyboardStudio
             _smoothingBar.Value = _settings.Smoothing;
             _flipCheck.Checked = _settings.Flip;
             _minimizeCheck.Checked = _settings.MinimizeToTray;
+            _textBox.Text = _settings.Text ?? string.Empty;
 
             UpdateSliderLabels();
             UpdateCustomSwatch();

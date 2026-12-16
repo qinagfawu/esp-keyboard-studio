@@ -167,6 +167,7 @@ namespace EspKeyboardStudio
                         int smoothing;
                         bool flip;
                         RgbColor custom;
+                        string text;
 
                         lock (_settings)
                         {
@@ -178,6 +179,7 @@ namespace EspKeyboardStudio
                             smoothing = _settings.Smoothing;
                             flip = _settings.Flip;
                             custom = _settings.Custom;
+                            text = _settings.Text ?? string.Empty;
                         }
 
                         if (sensitivity != _lastSensitivity || smoothing != _lastSmoothing)
@@ -221,6 +223,7 @@ namespace EspKeyboardStudio
                         _context.Overall = overall;
                         _context.Beat = beat;
                         _context.Screen = _screen;
+                        _context.Text = text;
 
                         if (_effect.NeedsScreen && _layout != null &&
                             _time - _lastScreenSampleTime >= 0.032f)

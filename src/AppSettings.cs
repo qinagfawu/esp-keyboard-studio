@@ -21,6 +21,7 @@ namespace EspKeyboardStudio
         public bool StartWithWindows = false;
         public bool StartMinimized = false;
         public RgbColor Custom = new RgbColor(255, 120, 40);
+        public string Text = "HELLO";
 
         public static string GetSettingsDirectory()
         {
@@ -86,6 +87,7 @@ namespace EspKeyboardStudio
                             case "customr": s.Custom.R = ParseByte(value, s.Custom.R); break;
                             case "customg": s.Custom.G = ParseByte(value, s.Custom.G); break;
                             case "customb": s.Custom.B = ParseByte(value, s.Custom.B); break;
+                            case "text": s.Text = value; break;
                         }
                     }
                 }
@@ -121,6 +123,7 @@ namespace EspKeyboardStudio
                     sb.AppendLine("customr=" + Custom.R.ToString(CultureInfo.InvariantCulture));
                     sb.AppendLine("customg=" + Custom.G.ToString(CultureInfo.InvariantCulture));
                     sb.AppendLine("customb=" + Custom.B.ToString(CultureInfo.InvariantCulture));
+                    sb.AppendLine("text=" + (Text ?? string.Empty));
                     File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
                 }
                 catch (Exception ex)
@@ -145,6 +148,8 @@ namespace EspKeyboardStudio
             if (Smoothing < 0) Smoothing = 0; if (Smoothing > 100) Smoothing = 100;
             if (string.IsNullOrEmpty(EffectId)) EffectId = "audio_spectrum";
             if (string.IsNullOrEmpty(ThemeId)) ThemeId = "neon";
+            if (Text == null) Text = string.Empty;
+            if (Text.Length > 64) Text = Text.Substring(0, 64);
         }
 
         private static int ParseInt(string value, int fallback)

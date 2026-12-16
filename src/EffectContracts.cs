@@ -17,6 +17,7 @@ namespace EspKeyboardStudio
         public float Overall;
         public float Beat;
         public ScreenSampler Screen;
+        public string Text = string.Empty;
     }
 
     public interface IEffect

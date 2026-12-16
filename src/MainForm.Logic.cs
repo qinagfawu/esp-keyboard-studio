@@ -42,7 +42,8 @@ namespace EspKeyboardStudio
             _uiTimer = new System.Windows.Forms.Timer();
             _uiTimer.Interval = 16;
             _uiTimer.Tick += delegate { UiTick(); };
-            _toolTip.SetToolTip(_speedBar, "控制彩虹波浪、呼吸、低音节拍、打字涟漪等动态效果的动画速度。");
+            _toolTip.SetToolTip(_speedBar, "控制彩虹波浪、呼吸、低音节拍、打字涟漪、自定义文字滚动等动态效果的动画速度。");
+            _toolTip.SetToolTip(_textBox, "自定义文字效果的内容。支持英文、数字和常用符号；超过键盘宽度会自动滚动。");
             _toolTip.SetToolTip(_fpsLabel, "渲染循环帧率。实际写入键盘的速率还受键盘硬件刷新率和 Windows 动态灯光服务的限制。");
             _toolTip.SetToolTip(_exitButton, "完全退出程序并释放键盘控制权。点击窗口右上角关闭按钮则只会隐藏到托盘。");
 
@@ -88,6 +89,7 @@ namespace EspKeyboardStudio
         {
             _effectCombo.SelectedIndexChanged += delegate { OnOptionChanged(); };
             _themeCombo.SelectedIndexChanged += delegate { OnOptionChanged(); };
+            _textBox.TextChanged += delegate { OnTextChanged(); };
             _effectCombo.DropDownClosed += delegate { FocusKeySink(); };
             _themeCombo.DropDownClosed += delegate { FocusKeySink(); };
             _brightnessBar.ValueChanged += delegate { OnSliderChanged(); };
@@ -114,10 +116,24 @@ namespace EspKeyboardStudio
                 _keySink.Focus();
         }
 
+        private bool IsTextInputFocused()
+        {
+            Control c = this;
+            while (c is ContainerControl)
+            {
+                ContainerControl cc = (ContainerControl)c;
+                if (cc.ActiveControl == null || ReferenceEquals(cc.ActiveControl, c))
+                    break;
+                c = cc.ActiveControl;
+            }
+            return c is TextBoxBase;
+        }
+
         protected override void OnKeyDown(KeyEventArgs e)
         {
             // 程序在前台时，空格只用于打字涟漪，不触发当前获得焦点的下拉框/按钮。
-            if (e.KeyCode == Keys.Space)
+            // 正在自定义文字输入框里编辑时保留空格输入。
+            if (e.KeyCode == Keys.Space && !IsTextInputFocused())
             {
                 e.Handled = true;
                 e.SuppressKeyPress = true;
@@ -172,6 +188,16 @@ namespace EspKeyboardStudio
             {
                 if (effect != null) _settings.EffectId = effect.Id;
                 if (theme != null) _settings.ThemeId = theme.Id;
+            }
+            ScheduleSave();
+        }
+
+        private void OnTextChanged()
+        {
+            if (_loading) return;
+            lock (_settings)
+            {
+                _settings.Text = _textBox.Text ?? string.Empty;
             }
             ScheduleSave();
         }
