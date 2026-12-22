@@ -23,6 +23,7 @@ $sourceNames = @(
     'SpectrumAnalyzer.cs',
     'EffectContracts.cs',
     'Effects.cs',
+    'EffectsExtra.cs',
     'EffectEngine.cs',
     'WindowUtil.cs',
     'Controls.cs',
