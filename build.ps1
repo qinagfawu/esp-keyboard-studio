@@ -24,6 +24,7 @@ $sourceNames = @(
     'EffectContracts.cs',
     'Effects.cs',
     'EffectsExtra.cs',
+    'EffectsExtra2.cs',
     'EffectEngine.cs',
     'WindowUtil.cs',
     'Controls.cs',
